@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zeron Reference Engine — mock</title>
+  <link rel="icon" href="assets/zeron-favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">ZERON <span>/ REFERENCE ENGINE</span></div>
+    <div class="badges">
+      <span id="tab-pill" class="pill">Live Snapshot</span>
+      <span class="badge">LOCAL · PERSONAL USE</span>
+      <button id="reveal-toggle" class="ghost" title="Reveal entity identifiers on demand">Show entities: off</button>
+    </div>
+  </header>
+  <section id="persistent-strip" class="persistent" aria-label="Persistent analytical context">
+    <span class="p-label">CONTEXT</span>
+    <button id="copy-ticker" class="ghost" title="Copy selected ticker">copy</button>
+    <button id="copy-link" class="ghost" title="Copy deep link to this screen">link</button>
+    <span id="ctx-id">—</span>
+    <span id="ctx-class" class="muted">—</span>
+    <span id="ctx-score">—</span>
+    <span id="ctx-rank">—</span>
+    <span id="ctx-shock">—</span>
+    <span id="ctx-flag" class="muted">—</span>
+  </section>
+
+  <section id="summary" class="summary" aria-label="Corpus summary"></section>
+
+  <nav id="tabs" class="tabs" aria-label="Views">
+    <button data-tab="stocks" class="active">Stocks</button>
+    <button data-tab="crypto">Crypto</button>
+    <button data-tab="funds">Funds</button>
+    <button data-tab="future">Screener</button>
+    <button data-tab="valuation">Valuation</button>
+  </nav>
+
+  <main>
+    <section id="view-stocks" class="view active">
+      <div class="toolbar">
+        <label>Filter <input id="stock-search" type="search" placeholder="name, ticker, ISIN, sector" autocomplete="off"></label>
+        <label class="check"><input id="stock-quoted-only" type="checkbox"> quoted only</label>
+        <span id="stock-count" class="muted"></span>
+      </div>
+      <div class="table-wrap"><table id="stock-table"><thead><tr>
+        <th data-sort="i" title="Sort by ISIN">ISIN</th>
+        <th data-sort="s" title="Sort by ticker">Ticker</th>
+        <th data-sort="n" title="Sort by name">Name</th>
+        <th data-sort="c" title="Sort by sector">Sector</th>
+        <th data-sort="p" title="Sort by price">Price</th>
+        <th data-sort="d" title="Sort by daily change">Δ%</th>
+        <th data-sort="q" title="Sort by ticker match score">Match</th>
+      </tr></thead><tbody></tbody></table></div>
+      <p id="stock-note" class="note"></p>
+    </section>
+
+    <section id="view-crypto" class="view">
+      <p class="note warn">Reference only. Under CBE Law 194/2020 Art. 206, crypto issuance, trading and promotion are restricted in Egypt without a CBE licence. No trading or execution is offered. Only assets with real price history are listed — every row is scored.</p>
+      <div class="toolbar">
+        <label>Filter <input id="crypto-search" type="search" placeholder="symbol or name" autocomplete="off"></label>
+        <span id="crypto-count" class="muted"></span>
+      </div>
+      <div class="table-wrap"><table id="crypto-table"><thead><tr>
+        <th>Symbol</th><th>Name</th><th>USD</th><th>EGP</th><th>USD/EGP</th><th>As of</th><th>Status</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="view-funds" class="view">
+      <div class="table-wrap"><table id="fund-table"><thead><tr>
+        <th>Fund ID</th><th>Name</th><th>Type</th><th>Currency</th><th>Status</th><th>Prospectus</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="view-future" class="view">
+      <div class="onboarding">1 · Pick a preset or adjust weights &nbsp;→&nbsp; 2 · Filter by category / sector &nbsp;→&nbsp; 3 · Export CSV or copy the deep link</div>
+      <p class="note warn">Real trailing prices, auto-adjusted where the source provides adjustments (synthetic tokenized assets may not reflect native corporate actions) + a transparent heuristic score. Screen only — not a forecast, valuation or advice. Weights: 1y return 40%, Sharpe 30%, drawdown 20%, volatility 10%; currency-aware risk-free (EGP 22% / USD 5%). Near-zero-vol assets are score-neutral and not ranked. Scores/ranks are within subclass; global percentile is the cross-class comparator. <span id="future-provenance" class="muted"></span></p>
+      <div id="reading-guide" class="guide"></div>
+      <div id="subtabs" class="subtabs">
+        <button data-sub="exposure" class="active">Exposure</button>
+        <button data-sub="stress">Stress</button>
+        <button data-sub="risk">Risk</button>
+      </div>
+      <div id="sub-exposure" class="subview active">
+        <details id="explain-panel" class="panel" open>
+          <summary>How this score is computed — components, formula and glossary</summary>
+          <div id="explain-body" class="explain"></div>
+        </details>
+        <div class="panel">
+          <div class="subhead-row">
+            <h4 class="subhead">Exposure (screened universe)</h4>
+            <span class="mini-tabs">
+              <button data-exp="cat" class="ghost active">Category</button>
+              <button data-exp="se" class="ghost">Sector</button>
+            </span>
+          </div>
+          <div id="exposure-bars"></div>
+        </div>
+      </div>
+      <div id="sub-stress" class="subview">
+        <div class="grid">
+          <form id="future-form" class="panel">
+            <label>Asset
+              <select id="score-select" name="ticker"></select>
+            </label>
+            <label>Present value (EGP) <input name="pv" type="number" value="100" min="0" step="1"></label>
+            <label>Annual growth % <input name="g" type="number" value="0" step="0.5"></label>
+            <label>One-off shock % <input name="shock" type="number" value="0" step="1"></label>
+            <label>Years <input name="years" type="number" value="1" min="1" max="30" step="1"></label>
+            <label>Discount % <input name="r" type="number" value="12" step="0.5"></label>
+            <label>Devaluation % <input name="dev" type="number" value="20" min="5" max="50" step="1"></label>
+            <label>Horizon (days) <input name="horizon" type="number" value="63" min="21" max="252" step="1"></label>
+            <div class="presets">
+              <button type="button" data-preset="momentum" class="ghost">Momentum</button>
+              <button type="button" data-preset="risk" class="ghost">Risk-adjusted</button>
+              <button type="button" data-preset="lowvol" class="ghost" title="No dividend-yield data available; this is a low-volatility proxy">Low-vol</button>
+            </div>
+            <fieldset class="weights">
+              <legend>What-if weights (normalised to 100%)</legend>
+              <label>Momentum <input name="w1" type="number" value="40" min="0" max="100"></label>
+              <label>Sharpe <input name="w2" type="number" value="30" min="0" max="100"></label>
+              <label>Drawdown <input name="w3" type="number" value="20" min="0" max="100"></label>
+              <label>Volatility <input name="w4" type="number" value="10" min="0" max="100"></label>
+            </fieldset>
+            <button type="submit">Apply scenario</button>
+          </form>
+          <div class="panel">
+            <div id="future-out" class="readout"></div>
+            <canvas id="future-chart" width="1000" height="320"></canvas>
+            <p class="note">Grey: real trailing closes. Orange: user scenario applied to the last real price.</p>
+          </div>
+        </div>
+      </div>
+      <div id="sub-risk" class="subview">
+        <div id="quality-strip" class="readout"></div>
+        <div class="grid">
+          <div class="panel">
+            <h4 class="subhead">Risk metrics (selected)</h4>
+            <div id="risk-metrics" class="readout"></div>
+          </div>
+          <div class="panel">
+            <h4 class="subhead">Anomalies — click to inspect</h4>
+            <div id="anomaly-list" class="anomalies"></div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:20px">
+          <h4 class="subhead">Top correlations (daily returns) — click to inspect</h4>
+          <div id="corr-list" class="anomalies"></div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label>Filter <input id="score-search" type="search" placeholder="id, ticker, name, category" autocomplete="off"></label>
+        <label>Class <select id="score-class"><option value="">all</option><option>EQUITY</option><option>CRYPTO</option></select></label>
+        <label>Category <select id="score-category"><option value="">all</option></select></label>
+        <label>Sector <select id="score-sector"><option value="">all</option></select></label>
+        <label>Sort <select id="score-sort"><option value="cat">category</option><option value="se">sector</option><option value="rank">rank (within subclass)</option><option value="gp">global percentile</option><option value="score">score (within subclass)</option><option value="y">1y return</option><option value="v">volatility</option><option value="h">Sharpe</option></select></label>
+        <label>View <select id="score-view"><option value="analyst">Analyst</option><option value="pm">PM</option><option value="risk">Risk</option><option value="liquidity">Liquidity</option></select></label>
+        <label class="check"><input id="show-excluded" type="checkbox" checked> show excluded</label>
+        <button id="score-export" class="ghost" title="Export current view as CSV">CSV</button>
+        <button id="score-reset" class="ghost">reset</button>
+        <span id="score-count" class="muted"></span>
+      </div>
+      <div id="source-legend" class="source-legend"></div>
+      <div class="table-wrap"><table id="score-table" role="grid"><thead><tr>
+        <th title="Unique rank within subclass cohort after deterministic tie-break; use global percentile to compare classes">#</th>
+        <th title="Click a masked cell to reveal the real ticker and name">ID (click to reveal)</th>
+        <th title="Normalization subclass: equity, stablecoin, tokenized equity/ETF, wrapped or native crypto">Subclass</th>
+        <th title="Reporting currency of the quote">Ccy</th>
+        <th title="Zeron shock category (BANKING, EXPORT_DUAL, DOMESTIC_EQUITY, CRYPTO)">Category</th>
+        <th title="EGX sector from the official listed-stocks page">Sector</th>
+        <th title="0-100 heuristic screen from four components normalised within subclass; global percentile is the cross-class comparator">Score</th>
+        <th title="Score change against the previous snapshot">Δ</th>
+        <th title="Annualised total return from auto-adjusted closes">1y %</th>
+        <th title="Trailing 63-day price return">3m %</th>
+        <th title="Annualised volatility of daily returns">Vol %</th>
+        <th title="Annualised excess return / annualised volatility, rf 22%">Sharpe</th>
+        <th title="Sensitivity to equal-weight EGX proxy (crypto: BTC)">Beta</th>
+        <th title="Historical 95% one-day loss">VaR %</th>
+        <th title="Average loss beyond VaR 95%">CVaR %</th>
+        <th title="Worst peak-to-trough decline">DD %</th>
+        <th title="Average daily traded value in EGP; below 1m excluded">ADV EGP</th>
+        <th title="Eligibility: OK, LOW_VOL, STALE, or excluded">Flag</th>
+        <th title="Last auto-adjusted close in quote currency">Close</th>
+        <th title="As-of date of the last price (Egypt local time, EET)">As of (EET)</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="view-valuation" class="view">
+      <p class="note">Mock Gordon-growth arithmetic — illustrative only. EPS and rates are user-supplied, not EGX reference data.</p>
+      <div class="grid">
+        <form id="value-form" class="panel">
+          <label>EPS (EGP) <input name="eps" type="number" value="5" min="0" step="0.1"></label>
+          <label>Growth % <input name="g" type="number" value="5" step="0.5"></label>
+          <label>Required return % <input name="r" type="number" value="12" step="0.5"></label>
+          <label>Payout % <input name="payout" type="number" value="40" min="0" max="100" step="5"></label>
+          <button type="submit">Estimate</button>
+        </form>
+        <div class="panel">
+          <div id="value-out" class="readout"></div>
+          <div class="table-wrap"><table id="value-table"><thead><tr>
+            <th>Year</th><th>EPS</th><th>Dividend</th><th>Discounted</th>
+          </tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>Reference corpus · data/egx · docs/reference_etl.md · docs/reference_engine_governance.md · docs/scoring_formula.md · no licensed feed · no execution · locale locked to EG</footer>
+  <div id="entities-modal" class="palette" hidden>
+    <div class="palette-box">
+      <div class="subhead-row">
+        <h4 class="subhead">FRA licensed entities (public register, reference only)</h4>
+        <button id="entities-close" class="ghost">close</button>
+      </div>
+      <input id="entities-search" type="search" placeholder="Filter by name or licence date" autocomplete="off">
+      <p id="entities-count" class="muted"></p>
+      <div class="table-wrap"><table id="entities-table"><thead><tr><th>ID</th><th>Name (Arabic)</th><th>Licence date</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+  <div id="palette" class="palette" hidden>
+    <div class="palette-box">
+      <input id="palette-input" type="search" placeholder="Type a command — e.g. 'category BANKING', 'sort score', 'view risk'" autocomplete="off">
+      <div id="palette-results" class="palette-results"></div>
+      <p class="note">⌘K / Ctrl+K to open · Enter to run · Esc to close. Templated commands only — no AI tokens required.</p>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
