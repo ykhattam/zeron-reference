@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zeron Reference Engine — personal EGX &amp; crypto screener</title>
   <meta name="description" content="A personal screener for EGX equities and crypto with real trailing prices, transparent scores and hash-bound snapshots. Screen only — not advice.">
@@ -19,18 +21,41 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261214220123">
 </head>
 <body>
-  <header>
-    <div class="brand">ZERON <span>/ REFERENCE ENGINE</span></div>
-    <div class="badges">
-      <span id="tab-pill" class="pill">Live Snapshot</span>
-      <span class="badge">LOCAL · PERSONAL USE</span>
-      <button id="reveal-toggle" class="ghost" title="Reveal entity identifiers on demand">Show entities: off</button>
-    </div>
-  </header>
-  <section id="persistent-strip" class="persistent" aria-label="Persistent analytical context">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="assets/zeron-logo.svg" alt="Zeron mark" width="36" height="36">
+        <span class="wordmark">ZERON<small>REFERENCE ENGINE</small></span>
+      </div>
+      <div class="side-label">WORKSPACE</div>
+      <nav id="tabs" class="tabs side-nav" aria-label="Views">
+    <button data-tab="overview" class="active" aria-current="page">Overview</button>
+    <button data-tab="future">Screener</button>
+  </nav>
+      <div class="side-foot">
+        <span class="foot-status"><i></i> LOCAL · PERSONAL USE</span>
+        <span>Screen only · not advice</span>
+        <span class="foot-hash" id="side-digest">snapshot —</span>
+      </div>
+    </aside>
+    <div class="workspace" id="workspace" data-tab="overview">
+      <header class="topbar">
+        <div class="top-title">
+          <span id="crumb">Overview</span>
+          <small id="top-sub">Latest hash-bound snapshot</small>
+        </div>
+        <div class="top-actions">
+          <span id="freshness-chip" class="freshness-chip" title="Age of the latest hash-bound snapshot">data —</span>
+          <span id="tab-pill" class="pill">Live Snapshot</span>
+          <button id="palette-open" class="ghost" title="Open command palette">⌘K Commands</button>
+          <button id="reveal-toggle" class="ghost" title="Reveal entity identifiers on demand">Show entities: off</button>
+        </div>
+      </header>
+      <section id="persistent-strip" class="persistent" aria-label="Persistent analytical context">
     <span class="p-label">CONTEXT</span>
     <button id="copy-ticker" class="ghost" title="Copy selected ticker">copy</button>
     <button id="copy-link" class="ghost" title="Copy deep link to this screen">link</button>
@@ -41,19 +66,138 @@
     <span id="ctx-shock">—</span>
     <span id="ctx-flag" class="muted">—</span>
   </section>
+      <section id="summary" class="summary" aria-label="Corpus summary"></section>
+      <main id="main-content">
+    <section id="view-overview" class="view active">
+      <div class="page-head">
+        <div>
+          <h1>Daily brief</h1>
+          <p class="page-sub">A dated read of the latest hash-bound snapshot — what ranked, what moved, what was screened out.</p>
+        </div>
+        <span id="brief-date" class="date-chip">—</span>
+      </div>
 
-  <section id="summary" class="summary" aria-label="Corpus summary"></section>
+      <div class="hero">
+        <img src="assets/zeron-logo.png" class="hero-mark" alt="" aria-hidden="true">
+        <div class="hero-copy">
+          <span class="hero-kicker">SNAPSHOT BRIEF</span>
+          <h2 id="hero-headline">Loading the latest snapshot…</h2>
+          <p id="hero-meta" class="hero-meta"></p>
+        </div>
+        <div class="hero-stat">
+          <b id="hero-ranked">—</b>
+          <span>ranked of <em id="hero-total">—</em> instruments</span>
+        </div>
+      </div>
 
-  <nav id="tabs" class="tabs" aria-label="Views">
-    <button data-tab="stocks" class="active">Stocks</button>
-    <button data-tab="crypto">Crypto</button>
-    <button data-tab="funds">Funds</button>
-    <button data-tab="future">Screener</button>
-    <button data-tab="valuation">Valuation</button>
-  </nav>
+      <div id="brief-kpis" class="kpi-grid"></div>
 
-  <main>
-    <section id="view-stocks" class="view active">
+
+      <div class="quick-grid" aria-label="Workspace shortcuts">
+        <button class="quick" data-quick="stocks" aria-label="Open the equity screen">
+          <span class="dec-ico"><svg viewBox="0 0 20 20"><rect x="2" y="10" width="3" height="7" rx="1" fill="#c2ccd6"/><rect x="6.5" y="6" width="3" height="11" rx="1" fill="#c2ccd6"/><rect x="11" y="3" width="3" height="14" rx="1" fill="#c2ccd6"/><rect x="15.5" y="8" width="2.5" height="9" rx="1" fill="#c2ccd6"/></svg></span><b>Stocks</b><small>EGX equities</small>
+        </button>
+        <button class="quick" data-quick="crypto" aria-label="Open the digital-asset screen">
+          <span class="dec-ico"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="#c2ccd6"/><path d="M7.5 6.5h5M7.5 10h5M7.5 13.5h5M10 4v12" fill="none" stroke="#202b36" stroke-width="1.3"/></svg></span><b>Crypto</b><small>Digital assets</small>
+        </button>
+        <button class="quick" data-quick="future" aria-label="Open the full screener">
+          <span class="dec-ico"><svg viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="2" rx="1"/><rect x="2" y="9" width="16" height="2" rx="1"/><rect x="2" y="14" width="16" height="2" rx="1"/><circle cx="7" cy="5" r="2" fill="#202b36"/><circle cx="13" cy="10" r="2" fill="#202b36"/><circle cx="8" cy="15" r="2" fill="#202b36"/></svg></span><b>Screener</b><small>All instruments</small>
+        </button>
+      </div>
+      <div class="card decision-card">
+        <div class="card-head">
+          <h3>Choose your next move</h3>
+          <span class="card-note">shortcuts into the screener · not advice</span>
+        </div>
+        <div id="decision-grid" class="decision-grid">
+          <button data-decision="ranked" class="decision">
+            <span class="dec-ico"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="currentColor"/><circle cx="10" cy="10" r="3" fill="#fff"/><path d="M10 0v3m0 14v3M0 10h3m14 0h3" stroke="currentColor" stroke-width="1.6"/></svg></span>
+            <b>Rank the universe</b><span>Global percentile, excluded hidden</span><i>Open screener →</i>
+          </button>
+          <button data-decision="movers" class="decision">
+            <span class="dec-ico"><svg viewBox="0 0 20 20"><path d="M1 11h4l2-6 3 12 3-9 2 3h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+            <b>Review score moves</b><span>Jump to the largest changes</span><i>Jump to list →</i>
+          </button>
+          <button data-decision="scenario" class="decision">
+            <span class="dec-ico"><svg viewBox="0 0 20 20"><path d="M8 2h4v5l5 10H3l5-10V2Z" fill="currentColor"/><path d="M6 13h8" stroke="#fff" stroke-width="1.4"/></svg></span>
+            <b>Run a what-if</b><span>Shock, growth and devaluation</span><i>Open stress →</i>
+          </button>
+          <button data-decision="risk" class="decision">
+            <span class="dec-ico"><svg viewBox="0 0 20 20"><path d="M10 1.5 17.5 5v5.2c0 4.2-3.2 6.9-7.5 8.3-4.3-1.4-7.5-4.1-7.5-8.3V5L10 1.5Z" fill="currentColor"/><path d="M10 6v5m0 2.5v.1" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+            <b>Check risk</b><span>VaR, CVaR and correlations</span><i>Open risk →</i>
+          </button>
+        </div>
+      </div>
+
+      <div class="brief-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3>Score movers</h3>
+            <span class="card-note">top 8 by absolute change · click an ID to reveal</span>
+          </div>
+          <div id="mover-list" class="mover-list"></div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><h3>Score breadth</h3><span id="breadth-note" class="card-note"></span></div>
+            <div id="breadth-bars" class="bars"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Data health</h3><span class="card-note">honest scope</span></div>
+            <div id="health-list" class="health"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brief-grid two">
+        <div class="card">
+          <div class="card-head"><h3>Leaders by subclass</h3><span class="card-note">top name per subclass · global pct</span></div>
+          <div id="leader-list" class="leader-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Snapshot timeline</h3><span class="card-note">real refreshes only</span></div>
+          <div id="timeline" class="timeline"></div>
+        </div>
+      </div>
+
+      <div class="brief-grid two">
+        <div class="card">
+          <div class="card-head"><h3>Category scores</h3><span id="cat-score-note" class="card-note"></span></div>
+          <div id="category-scores" class="score-rank"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Sector scores</h3><span id="sec-score-note" class="card-note"></span></div>
+          <div id="sector-scores" class="score-rank"></div>
+        </div>
+      </div>
+    </section>
+
+
+
+
+
+
+
+    <section id="view-future" class="view">
+      <div class="onboarding">1 · Pick a preset or adjust weights &nbsp;→&nbsp; 2 · Filter by category / sector &nbsp;→&nbsp; 3 · Export CSV or copy the deep link</div>
+      <details class="scope-note"><summary>How to read this screen — method, scope and caveats</summary>
+        <p class="note warn">Real trailing prices, auto-adjusted where the source provides adjustments (synthetic tokenized assets may not reflect native corporate actions) + a transparent heuristic score. Screen only — not a forecast, valuation or advice. Weights: 1y return 40%, Sharpe 30%, drawdown 20%, volatility 10%; currency-aware risk-free (EGP 22% / USD 5%). Near-zero-vol assets are score-neutral and not ranked. Scores/ranks are within subclass; global percentile is the cross-class comparator. <span id="future-provenance" class="muted"></span></p>
+      <div id="reading-guide" class="guide"></div>
+      </details>
+      <div id="subtabs" class="subtabs">
+        <button data-sub="screen" class="active">Screen</button>
+        <button data-sub="exposure">Exposure</button>
+        <button data-sub="stress">Stress</button>
+        <button data-sub="risk">Risk</button>
+        <button data-sub="reference">Reference</button>
+      </div>
+              <div id="sub-reference" class="subview">
+          <div id="reference-tabs" class="mini-tabs">
+            <button data-ref="stocks" class="ghost active">Stocks</button>
+            <button data-ref="crypto" class="ghost">Crypto</button>
+            <button data-ref="funds" class="ghost">Funds</button>
+          </div>
+<div id="view-stocks" class="ref-view active">
       <div class="toolbar">
         <label>Filter <input id="stock-search" type="search" placeholder="name, ticker, ISIN, sector" autocomplete="off"></label>
         <label class="check"><input id="stock-quoted-only" type="checkbox"> quoted only</label>
@@ -69,9 +213,8 @@
         <th data-sort="q" title="Sort by ticker match score">Match</th>
       </tr></thead><tbody></tbody></table></div>
       <p id="stock-note" class="note"></p>
-    </section>
-
-    <section id="view-crypto" class="view">
+    </div>
+<div id="view-crypto" class="ref-view">
       <p class="note warn">Reference only. Under CBE Law 194/2020 Art. 206, crypto issuance, trading and promotion are restricted in Egypt without a CBE licence. No trading or execution is offered. Only assets with real price history are listed — every row is scored.</p>
       <div class="toolbar">
         <label>Filter <input id="crypto-search" type="search" placeholder="symbol or name" autocomplete="off"></label>
@@ -80,24 +223,14 @@
       <div class="table-wrap"><table id="crypto-table"><thead><tr>
         <th>Symbol</th><th>Name</th><th>USD</th><th>EGP</th><th>USD/EGP</th><th>As of</th><th>Status</th>
       </tr></thead><tbody></tbody></table></div>
-    </section>
-
-    <section id="view-funds" class="view">
+    </div>
+<div id="view-funds" class="ref-view">
       <div class="table-wrap"><table id="fund-table"><thead><tr>
         <th>Fund ID</th><th>Name</th><th>Type</th><th>Currency</th><th>Status</th><th>Prospectus</th>
       </tr></thead><tbody></tbody></table></div>
-    </section>
-
-    <section id="view-future" class="view">
-      <div class="onboarding">1 · Pick a preset or adjust weights &nbsp;→&nbsp; 2 · Filter by category / sector &nbsp;→&nbsp; 3 · Export CSV or copy the deep link</div>
-      <p class="note warn">Real trailing prices, auto-adjusted where the source provides adjustments (synthetic tokenized assets may not reflect native corporate actions) + a transparent heuristic score. Screen only — not a forecast, valuation or advice. Weights: 1y return 40%, Sharpe 30%, drawdown 20%, volatility 10%; currency-aware risk-free (EGP 22% / USD 5%). Near-zero-vol assets are score-neutral and not ranked. Scores/ranks are within subclass; global percentile is the cross-class comparator. <span id="future-provenance" class="muted"></span></p>
-      <div id="reading-guide" class="guide"></div>
-      <div id="subtabs" class="subtabs">
-        <button data-sub="exposure" class="active">Exposure</button>
-        <button data-sub="stress">Stress</button>
-        <button data-sub="risk">Risk</button>
-      </div>
-      <div id="sub-exposure" class="subview active">
+    </div>
+        </div>
+      <div id="sub-exposure" class="subview">
         <details id="explain-panel" class="panel" open>
           <summary>How this score is computed — components, formula and glossary</summary>
           <div id="explain-body" class="explain"></div>
@@ -164,7 +297,8 @@
           <div id="corr-list" class="anomalies"></div>
         </div>
       </div>
-      <div class="toolbar">
+            <div id="sub-screen" class="subview active">
+<div class="toolbar">
         <label>Filter <input id="score-search" type="search" placeholder="id, ticker, name, category" autocomplete="off"></label>
         <label>Class <select id="score-class"><option value="">all</option><option>EQUITY</option><option>CRYPTO</option></select></label>
         <label>Category <select id="score-category"><option value="">all</option></select></label>
@@ -178,18 +312,19 @@
       </div>
       <div id="source-legend" class="source-legend"></div>
       <div class="table-wrap"><table id="score-table" role="grid"><thead><tr>
-        <th title="Unique rank within subclass cohort after deterministic tie-break; use global percentile to compare classes">#</th>
+        <th title="Rank within subclass cohort after deterministic tie-break">#</th>
         <th title="Click a masked cell to reveal the real ticker and name">ID (click to reveal)</th>
+        <th title="0-100 heuristic screen from four components normalised within subclass">Score</th>
+        <th title="Score change against the previous hash-bound snapshot">Δ</th>
+        <th title="Cross-class percentile — the only comparator across subclasses">Global %</th>
         <th title="Normalization subclass: equity, stablecoin, tokenized equity/ETF, wrapped or native crypto">Subclass</th>
         <th title="Reporting currency of the quote">Ccy</th>
-        <th title="Zeron shock category (BANKING, EXPORT_DUAL, DOMESTIC_EQUITY, CRYPTO)">Category</th>
+        <th title="Zeron shock category">Category</th>
         <th title="EGX sector from the official listed-stocks page">Sector</th>
-        <th title="0-100 heuristic screen from four components normalised within subclass; global percentile is the cross-class comparator">Score</th>
-        <th title="Score change against the previous snapshot">Δ</th>
         <th title="Annualised total return from auto-adjusted closes">1y %</th>
         <th title="Trailing 63-day price return">3m %</th>
         <th title="Annualised volatility of daily returns">Vol %</th>
-        <th title="Annualised excess return / annualised volatility, rf 22%">Sharpe</th>
+        <th title="Annualised excess return / annualised volatility">Sharpe</th>
         <th title="Sensitivity to equal-weight EGX proxy (crypto: BTC)">Beta</th>
         <th title="Historical 95% one-day loss">VaR %</th>
         <th title="Average loss beyond VaR 95%">CVaR %</th>
@@ -199,7 +334,8 @@
         <th title="Last auto-adjusted close in quote currency">Close</th>
         <th title="As-of date of the last price (Egypt local time, EET)">As of (EET)</th>
       </tr></thead><tbody></tbody></table></div>
-    </section>
+          </div>
+</section>
 
     <section id="view-valuation" class="view">
       <p class="note">Mock Gordon-growth arithmetic — illustrative only. EPS and rates are user-supplied, not EGX reference data.</p>
@@ -219,8 +355,10 @@
         </div>
       </div>
     </section>
-  </main>
-  <footer>Reference corpus · data/egx · docs/reference_etl.md · docs/reference_engine_governance.md · docs/scoring_formula.md · no licensed feed · no execution · locale locked to EG</footer>
+        </main>
+      <footer>Reference corpus · data/egx · docs/reference_etl.md · docs/reference_engine_governance.md · docs/scoring_formula.md · no licensed feed · no execution · locale locked to EG</footer>
+    </div>
+  </div>
   <div id="entities-modal" class="palette" hidden>
     <div class="palette-box">
       <div class="subhead-row">
@@ -240,6 +378,8 @@
     </div>
   </div>
   <div id="toast" class="toast" hidden></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261214220123"></script>
+  <script src="preview.js?v=20261214220123"></script>
+
 </body>
 </html>

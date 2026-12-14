@@ -1,21 +1,21 @@
 (() => {
   'use strict';
 
-  // Static GitHub Pages build: the local FastAPI service is not reachable.
+  // Static build: the local FastAPI service is not reachable.
   // Free-text NL commands stay local-only; templated ⌘K commands still work.
   const HOSTED = true;
   const API_BASE = '';
   const API_KEY = '';
 
   const COLS = [
-    'rank', 'id', 'class', 'ccy', 'cat', 'sector', 'score', 'dv', 'y', 'q',
-    'v', 'h', 'beta', 'var', 'cvar', 'dd', 'adv', 'flag', 'close', 'asof',
+    'rank', 'id', 'score', 'dv', 'gp', 'class', 'ccy', 'cat', 'sector', 'y',
+    'q', 'v', 'h', 'beta', 'var', 'cvar', 'dd', 'adv', 'flag', 'close', 'asof',
   ];
   const VIEWS = {
     analyst: COLS,
-    pm: ['rank', 'id', 'cat', 'score', 'dv', 'y', 'h', 'dd', 'adv', 'flag'],
-    risk: ['rank', 'id', 'cat', 'score', 'v', 'h', 'beta', 'var', 'cvar', 'dd', 'flag'],
-    liquidity: ['rank', 'id', 'cat', 'score', 'adv', 'y', 'q', 'close', 'flag'],
+    pm: ['rank', 'id', 'score', 'dv', 'gp', 'cat', 'y', 'h', 'dd', 'adv', 'flag'],
+    risk: ['rank', 'id', 'score', 'gp', 'v', 'h', 'beta', 'var', 'cvar', 'dd', 'flag'],
+    liquidity: ['rank', 'id', 'score', 'gp', 'adv', 'y', 'q', 'close', 'flag'],
   };
   const $ = (id) => document.getElementById(id);
   const fmt = (n, digits = 2) => n == null || Number.isNaN(n)
@@ -666,17 +666,18 @@
       tr.tabIndex = 0;
       cell(tr, s.ok && s.r != null ? s.r : '—', 'num');
       identityCell(tr, `${s.t} · ${s.n}`, s.id);
-      cell(tr, s.sc || s.k);
-      cell(tr, s.cu);
-      cell(tr, s.cat);
-      const sectorCell = cell(tr, s.se || 'unknown');
-      if (!s.se) sectorCell.classList.add('muted-cell');
       cell(tr, s.ok ? s.liveScore : '—', 'num').classList.add('score-cell');
       const delta = cell(tr, s.ok
         ? `${s.dv > 0 ? '▲ +' : s.dv < 0 ? '▼ ' : ''}${fmt(s.dv, 2)}` : '—', 'num');
       if (s.ok) delta.classList.add(
         s.dv > 0 ? 'delta-up' : s.dv < 0 ? 'delta-down' : 'delta-flat'
       );
+      cell(tr, s.ok && s.gp != null ? fmt(s.gp, 1) : '—', 'num').classList.add('gp-cell');
+      cell(tr, s.sc || s.k);
+      cell(tr, s.cu);
+      cell(tr, s.cat);
+      const sectorCell = cell(tr, s.se || 'unknown');
+      if (!s.se) sectorCell.classList.add('muted-cell');
       const ret1y = cell(tr, `${s.y > 0 ? '+' : ''}${fmt(s.y, 1)}`, 'num');
       if (s.y > 0) ret1y.classList.add('ret-up');
       else if (s.y < 0) ret1y.classList.add('ret-down');
