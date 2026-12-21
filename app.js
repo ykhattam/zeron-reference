@@ -16,6 +16,8 @@
     pm: ['rank', 'id', 'score', 'dv', 'gp', 'cat', 'y', 'h', 'dd', 'adv', 'flag'],
     risk: ['rank', 'id', 'score', 'gp', 'v', 'h', 'beta', 'var', 'cvar', 'dd', 'flag'],
     liquidity: ['rank', 'id', 'score', 'gp', 'adv', 'y', 'q', 'close', 'flag'],
+    // Capital-preservation lens: risk detail stays, momentum/context columns hide.
+    defense: ['rank', 'id', 'score', 'gp', 'dd', 'v', 'var', 'cvar', 'beta', 'h', 'flag', 'close'],
   };
   const $ = (id) => document.getElementById(id);
   const fmt = (n, digits = 2) => n == null || Number.isNaN(n)
@@ -32,6 +34,122 @@
     previous: null, entities: [], reveal: false, scorePage: 0, expDim: 'cat',
     view: 'analyst', paletteIndex: 0, stockSort: { key: 's', dir: 1 },
   };
+
+  // Favourites are browser-local by design: no account, no backend, no sync.
+  // Storage can throw in private mode — fail closed to an empty list.
+  const FAV_KEY = 'zeron:favourites';
+  const COST_KEY = 'zeron:costs';
+  function loadFaves() {
+    try {
+      const v = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+      return Array.isArray(v) ? v.filter((t) => typeof t === 'string') : [];
+    } catch { return []; }
+  }
+  function saveFaves(list) {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify([...new Set(list)])); } catch { /* private mode */ }
+  }
+  function loadCosts() {
+    try {
+      const v = JSON.parse(localStorage.getItem(COST_KEY) || '{}');
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    } catch { return {}; }
+  }
+  function saveCosts(obj) {
+    try { localStorage.setItem(COST_KEY, JSON.stringify(obj)); } catch { /* private mode */ }
+  }
+  const isFave = (t) => loadFaves().includes(t);
+  const isTokenized = (s) => /^TOKENIZED/.test(s.sc || '');
+
+  function starButton(ticker, extraClass = '') {
+    const on = isFave(ticker);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `fav-star${on ? ' on' : ''}${extraClass ? ` ${extraClass}` : ''}`;
+    button.textContent = on ? '★' : '☆';
+    button.title = on ? 'Remove from my list' : 'Add to my list';
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    button.dataset.fav = ticker;
+    return button;
+  }
+
+  function toggleFave(ticker) {
+    const list = loadFaves();
+    const next = list.includes(ticker) ? list.filter((v) => v !== ticker) : [...list, ticker];
+    saveFaves(next);
+    // Removing the last saved name would strand the user on an empty filtered
+    // table — fall back to the full universe.
+    if (!next.length && $('fav-only')) $('fav-only').checked = false;
+    renderScores();
+    renderFavList();
+    toast(next.includes(ticker) ? `Saved ${ticker} to my list` : `Removed ${ticker} from my list`);
+  }
+
+  function renderFavList() {
+    const box = $('fav-list');
+    if (!box) return;
+    const faves = loadFaves();
+    const tile = $('fav-tile-count');
+    if (tile) tile.textContent = `${faves.length} saved · this browser`;
+    if (!faves.length) {
+      const empty = document.createElement('p');
+      empty.className = 'fav-empty';
+      empty.textContent = 'Nothing saved yet — star any row in the Screener (or search a ticker there). Your list, cost basis and prices stay in this browser; nothing is uploaded.';
+      box.replaceChildren(empty);
+      return;
+    }
+    const byTicker = new Map(state.scores.map((s) => [s.t, s]));
+    const costs = loadCosts();
+    const frag = document.createDocumentFragment();
+    for (const t of faves) {
+      const rec = byTicker.get(t);
+      const row = document.createElement('div');
+      row.className = 'fav-row';
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      row.setAttribute('aria-label', `Open ${t} in the screener`);
+      row.dataset.asset = t;
+      row.append(starButton(t, 'fav-remove'));
+      const who = document.createElement('span');
+      who.className = 'fav-who';
+      who.append(document.createTextNode(rec ? (rec.n || t) : t));
+      const small = document.createElement('small');
+      small.textContent = `${t}${rec ? ` · ${rec.sc || rec.k}` : ' · not in snapshot'}`;
+      who.appendChild(small);
+      row.appendChild(who);
+      const score = document.createElement('span');
+      score.className = 'fav-score';
+      score.textContent = rec && rec.ok ? `${fmt(rec.s, 1)} · pct ${fmt(rec.gp, 0)}` : '—';
+      row.appendChild(score);
+      const costWrap = document.createElement('label');
+      costWrap.className = 'fav-cost';
+      costWrap.title = 'Your purchase price in the quote currency — stored locally, never verified';
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.step = 'any';
+      input.placeholder = 'cost';
+      input.value = costs[t] == null ? '' : costs[t];
+      input.setAttribute('aria-label', `Cost basis for ${t} (your own number)`);
+      input.dataset.cost = t;
+      costWrap.appendChild(input);
+      row.appendChild(costWrap);
+      const pl = document.createElement('span');
+      const cost = Number(costs[t]);
+      if (rec && rec.p != null && Number.isFinite(cost) && cost > 0) {
+        const change = (rec.p - cost) / cost * 100;
+        pl.className = `fav-pl ${change >= 0 ? 'up' : 'down'}`;
+        pl.textContent = `${change >= 0 ? '+' : ''}${fmt(change, 1)}%`;
+        pl.title = 'Last real close vs your supplied cost — not a return, not advice';
+      } else {
+        pl.className = 'fav-pl muted';
+        pl.textContent = '—';
+      }
+      row.appendChild(pl);
+      frag.appendChild(row);
+    }
+    box.replaceChildren(frag);
+  }
 
   function identityCell(row, realValue, maskedLabel) {
     const td = cell(row, state.reveal ? realValue : (maskedLabel || '••••'));
@@ -547,8 +665,10 @@
     const sector = $('score-sector').value;
     const sort = $('score-sort').value;
     const hideExcluded = !$('show-excluded').checked;
+    const favOnly = !!$('fav-only')?.checked;
     let rows = state.scores.filter((s) => {
       if (hideExcluded && !s.ok) return false;
+      if (favOnly && !isFave(s.t)) return false;
       if (cls && s.k !== cls) return false;
       if (cat && s.cat !== cat) return false;
       if (sector && s.se !== sector) return false;
@@ -572,6 +692,7 @@
     });
     rows.sort((a, b) => {
       if (sort === 'y') return b.y - a.y;
+      if (sort === 'dd') return (a.d == null ? 1 : b.d == null ? -1 : a.d - b.d);
       if (sort === 'v') return a.v - b.v;
       if (sort === 'h') return b.h - a.h;
       if (sort === 'score') return b.liveScore - a.liveScore;
@@ -664,7 +785,8 @@
       const tr = document.createElement('tr');
       tr.dataset.ticker = s.t;
       tr.tabIndex = 0;
-      cell(tr, s.ok && s.r != null ? s.r : '—', 'num');
+      const rankTd = cell(tr, s.ok && s.r != null ? s.r : '—', 'num');
+      rankTd.appendChild(starButton(s.t));
       identityCell(tr, `${s.t} · ${s.n}`, s.id);
       cell(tr, s.ok ? s.liveScore : '—', 'num').classList.add('score-cell');
       const delta = cell(tr, s.ok
@@ -692,8 +814,10 @@
       cell(tr, fmt(s.d, 1), 'num');
       cell(tr, s.adv == null ? '—' : fmt(s.adv, 0), 'num');
       const flagText = s.ex ? `excluded: ${s.ex}` : (s.st + (s.neu ? ' · neutral' : ''));
-      cell(tr, flagText).classList.add(
-        s.ex || s.st !== 'OK' ? 'flag-warn' : 'flag-ok'
+      const flagCell = cell(tr, flagText + (isTokenized(s) ? ' · IOU/derivative' : ''));
+      flagCell.classList.add(
+        s.ex || s.st !== 'OK' ? 'flag-warn'
+          : isTokenized(s) ? 'flag-iou' : 'flag-ok'
       );
       cell(tr, fmtPrice(s.p), 'num');
       cell(tr, s.a);
@@ -708,7 +832,9 @@
       const cellEmpty = document.createElement('td');
       cellEmpty.colSpan = COLS.length;
       cellEmpty.className = 'empty-state';
-      cellEmpty.textContent = 'No instruments match. Try clearing the category/sector filter or showing excluded names.';
+      cellEmpty.textContent = $('fav-only')?.checked
+        ? 'Your list is empty — star rows in the full screener, or switch off "my list".'
+        : 'No instruments match. Try clearing the category/sector filter or showing excluded names.';
       empty.appendChild(cellEmpty);
       frag.appendChild(empty);
     }
@@ -936,12 +1062,23 @@
         document.querySelector(`[data-preset="${name}"]`).click();
       } });
     }
-    for (const [view, label] of [['analyst', 'Analyst'], ['pm', 'PM'], ['risk', 'Risk'], ['liquidity', 'Liquidity']]) {
+    for (const [view, label] of [['analyst', 'Analyst'], ['pm', 'PM'], ['risk', 'Risk'], ['liquidity', 'Liquidity'], ['defense', 'Defense']]) {
       list.push({ label: `View: ${label}`, keys: `view ${label.toLowerCase()}`, run: () => {
         state.view = view; $('score-view').value = view; renderScores(); writeHash();
       } });
     }
     list.push(
+      { label: 'Show my list only', keys: 'my list favourites favorites saved', run: () => {
+        $('fav-only').checked = true;
+        $('fav-only').dispatchEvent(new Event('change', { bubbles: true }));
+      } },
+      { label: 'Show all instruments', keys: 'show all every universe', run: () => {
+        $('fav-only').checked = false;
+        $('fav-only').dispatchEvent(new Event('change', { bubbles: true }));
+      } },
+      { label: 'Sort by deepest drawdown', keys: 'drawdown dd dip', run: () => {
+        $('score-sort').value = 'dd'; renderScores();
+      } },
       { label: 'Clear filters', keys: 'clear reset', run: () => $('score-reset').click() },
       { label: 'Export CSV', keys: 'export csv', run: exportCsv },
       { label: 'Show / hide excluded', keys: 'excluded illiquid', run: () => {
@@ -1024,6 +1161,7 @@
       renderCrypto();
       renderFunds();
       renderScores();
+      renderFavList();
       const legend = $('source-legend');
       const sources = [
         ['ID / Ccy / Category / Sector / Close', 'EGX · IPF · CC0'],
@@ -1088,6 +1226,7 @@
     $('value-form').addEventListener('submit', calculateValue);
     $('score-select').addEventListener('change', () => selectScore($('score-select').value));
     $('score-table').querySelector('tbody').addEventListener('click', (e) => {
+      if (e.target.closest('.fav-star')) return;
       const row = e.target.closest('tr[data-ticker]');
       if (row) selectScore(row.dataset.ticker);
     });
@@ -1098,6 +1237,8 @@
       momentum: [40, 30, 20, 10],
       risk: [10, 40, 30, 20],
       lowvol: [20, 20, 20, 40],
+      // Capital-preservation lens: no 1y momentum, no performance chasing.
+      defense: [0, 35, 40, 25],
     };
     document.querySelectorAll('[data-preset]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -1113,6 +1254,7 @@
       });
     });
     $('show-excluded').addEventListener('change', () => { renderScores(); writeHash(); });
+    $('fav-only')?.addEventListener('change', () => { renderScores(); writeHash(); });
     $('score-view').addEventListener('change', () => {
       state.view = $('score-view').value;
       applyColumns();
@@ -1150,6 +1292,8 @@
       $('score-sector').value = '';
       $('score-sort').value = 'cat';
       $('show-excluded').checked = true;
+      const favBox = $('fav-only');
+      if (favBox) favBox.checked = false;
       ['w1', 'w2', 'w3', 'w4'].forEach((name, i) => {
         $('future-form').elements[name].value = [40, 30, 20, 10][i];
       });
@@ -1176,9 +1320,29 @@
       cell.title = '';
       cell.tabIndex = -1;
     };
+    // Favourites: star toggles, cost inputs save locally. Both are delegated so
+    // they work on re-rendered screener rows and the Overview list alike.
     document.addEventListener('click', (e) => {
+      const star = e.target.closest('.fav-star');
+      if (star) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleFave(star.dataset.fav);
+        return;
+      }
       const masked = e.target.closest('td.masked');
       if (masked) revealCell(masked);
+    });
+    document.addEventListener('change', (e) => {
+      const input = e.target.closest('input[data-cost]');
+      if (!input) return;
+      const costs = loadCosts();
+      const value = input.value.trim();
+      if (value === '' || !Number.isFinite(Number(value)) || Number(value) < 0) delete costs[input.dataset.cost];
+      else costs[input.dataset.cost] = Number(value);
+      saveCosts(costs);
+      renderFavList();
+      toast(value === '' ? 'Cost cleared' : 'Cost saved in this browser');
     });
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -1231,6 +1395,7 @@
         return;
       }
       if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target.closest && e.target.closest('.fav-star')) return;
         const masked = e.target.closest && e.target.closest('td.masked');
         if (masked) { e.preventDefault(); revealCell(masked); return; }
         const row = e.target.closest && e.target.closest('tr[data-ticker]');

@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5416c3829d">
+  <link rel="stylesheet" href="styles.css?v=1070be021d">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -103,6 +103,16 @@
         <button class="quick" data-quick="future" aria-label="Open the full screener">
           <span class="dec-ico"><svg viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="2" rx="1"/><rect x="2" y="9" width="16" height="2" rx="1"/><rect x="2" y="14" width="16" height="2" rx="1"/><circle cx="7" cy="5" r="2" fill="#202b36"/><circle cx="13" cy="10" r="2" fill="#202b36"/><circle cx="8" cy="15" r="2" fill="#202b36"/></svg></span><b>Screener</b><small>All instruments</small>
         </button>
+        <button class="quick" data-quick="favourites" aria-label="Open my saved instruments">
+          <span class="dec-ico"><svg viewBox="0 0 20 20"><path d="m10 2.2 2.4 5 5.5.8-4 3.9.9 5.5L10 14.7 5.2 17.4l.9-5.5-4-3.9 5.5-.8Z" fill="#c2ccd6"/></svg></span><b>My list</b><small id="fav-tile-count">0 saved · this browser</small>
+        </button>
+      </div>
+      <div class="card fav-card">
+        <div class="card-head">
+          <h3>My list</h3>
+          <span class="card-note">holdings / watchlist · saved in this browser only · not advice</span>
+        </div>
+        <div id="fav-list" class="fav-list"></div>
       </div>
       <div class="card decision-card">
         <div class="card-head">
@@ -181,7 +191,7 @@
     <section id="view-future" class="view">
       <div class="onboarding">1 · Pick a preset or adjust weights &nbsp;→&nbsp; 2 · Filter by category / sector &nbsp;→&nbsp; 3 · Export CSV or copy the deep link</div>
       <details class="scope-note"><summary>How to read this screen — method, scope and caveats</summary>
-        <p class="note warn">Real trailing prices, auto-adjusted where the source provides adjustments (synthetic tokenized assets may not reflect native corporate actions) + a transparent heuristic score. Screen only — not a forecast, valuation or advice. Weights: 1y return 40%, Sharpe 30%, drawdown 20%, volatility 10%; currency-aware risk-free (EGP 22% / USD 5%). Near-zero-vol assets are score-neutral and not ranked. Scores/ranks are within subclass; global percentile is the cross-class comparator. <span id="future-provenance" class="muted"></span></p>
+        <p class="note warn">Real trailing prices, auto-adjusted where the source provides adjustments (synthetic tokenized assets may not reflect native corporate actions) + a transparent heuristic score. Screen only — not a forecast, valuation or advice. Weights: 1y return 40%, Sharpe 30%, drawdown 20%, volatility 10%; currency-aware risk-free (EGP 22% / USD 5%). Near-zero-vol assets are score-neutral and not ranked. Scores/ranks are within subclass; global percentile is the cross-class comparator. The <b>Defense</b> view/preset drops the 1y-momentum term and re-weights toward Sharpe, shallow drawdown and low volatility — a capital-preservation lens, still not a prediction. Tokenized equity/ETF rows are exchange IOUs, not direct ownership: issuer, custody and segregation are unverified here. "My list" and cost basis are stored in this browser only. <span id="future-provenance" class="muted"></span></p>
       <div id="reading-guide" class="guide"></div>
       </details>
       <div id="subtabs" class="subtabs">
@@ -263,6 +273,7 @@
               <button type="button" data-preset="momentum" class="ghost">Momentum</button>
               <button type="button" data-preset="risk" class="ghost">Risk-adjusted</button>
               <button type="button" data-preset="lowvol" class="ghost" title="No dividend-yield data available; this is a low-volatility proxy">Low-vol</button>
+              <button type="button" data-preset="defense" class="ghost" title="Drops 1y momentum: Sharpe 35%, shallow drawdown 40%, low volatility 25%">Defense</button>
             </div>
             <fieldset class="weights">
               <legend>What-if weights (normalised to 100%)</legend>
@@ -276,7 +287,7 @@
           <div class="panel">
             <div id="future-out" class="readout"></div>
             <canvas id="future-chart" width="1000" height="320"></canvas>
-            <p class="note">Grey: real trailing closes. Orange: user scenario applied to the last real price.</p>
+            <p class="note">Grey: real trailing closes. Orange: user scenario applied to the last real price. This is explicit scenario arithmetic — no model is fitted and no probability is claimed. It is not a forecast.</p>
           </div>
         </div>
       </div>
@@ -303,9 +314,10 @@
         <label>Class <select id="score-class"><option value="">all</option><option>EQUITY</option><option>CRYPTO</option></select></label>
         <label>Category <select id="score-category"><option value="">all</option></select></label>
         <label>Sector <select id="score-sector"><option value="">all</option></select></label>
-        <label>Sort <select id="score-sort"><option value="cat">category</option><option value="se">sector</option><option value="rank">rank (within subclass)</option><option value="gp">global percentile</option><option value="score">score (within subclass)</option><option value="y">1y return</option><option value="v">volatility</option><option value="h">Sharpe</option></select></label>
-        <label>View <select id="score-view"><option value="analyst">Analyst</option><option value="pm">PM</option><option value="risk">Risk</option><option value="liquidity">Liquidity</option></select></label>
+        <label>Sort <select id="score-sort"><option value="cat">category</option><option value="se">sector</option><option value="rank">rank (within subclass)</option><option value="gp">global percentile</option><option value="score">score (within subclass)</option><option value="y">1y return</option><option value="dd">drawdown (deepest first)</option><option value="v">volatility (lowest first)</option><option value="h">Sharpe</option></select></label>
+        <label>View <select id="score-view"><option value="analyst">Analyst</option><option value="pm">PM</option><option value="risk">Risk</option><option value="liquidity">Liquidity</option><option value="defense">Defense</option></select></label>
         <label class="check"><input id="show-excluded" type="checkbox" checked> show excluded</label>
+        <label class="check"><input id="fav-only" type="checkbox"> my list</label>
         <button id="score-export" class="ghost" title="Export current view as CSV">CSV</button>
         <button id="score-reset" class="ghost">reset</button>
         <span id="score-count" class="muted"></span>
@@ -378,8 +390,8 @@
     </div>
   </div>
   <div id="toast" class="toast" hidden></div>
-  <script src="app.js?v=5416c3829d"></script>
-  <script src="preview.js?v=5416c3829d"></script>
+  <script src="app.js?v=1070be021d"></script>
+  <script src="preview.js?v=1070be021d"></script>
 
 </body>
 </html>

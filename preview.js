@@ -340,6 +340,13 @@
       node.dispatchEvent(new Event(event, { bubbles: true }));
     };
 
+    const setCheck = (id, value) => {
+      const node = $(id);
+      if (!node) return;
+      node.checked = value;
+      node.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
     const follow = (node) => {
       const d = node.dataset;
       if (d.copy) {
@@ -387,11 +394,13 @@
     const ACTION = '[data-asset],[data-cat],[data-se],[data-kpi],[data-copy]';
     document.addEventListener('click', (e) => {
       if (e.target.closest('.mask-value')) return; // ID reveal owns this click
+      if (e.target.closest('.fav-star') || e.target.closest('.fav-cost')) return;
       const node = e.target.closest(ACTION);
       if (node) follow(node);
     });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('.fav-star') || e.target.closest('.fav-cost')) return;
       const node = e.target.closest(ACTION);
       if (!node || node.tagName === 'BUTTON') return;
       e.preventDefault();
@@ -409,6 +418,12 @@
       const tile = e.target.closest('[data-quick]');
       if (!tile) return;
       const name = tile.dataset.quick;
+      if (name === 'favourites') {
+        activateTab('future');
+        openSubtab('screen');
+        setCheck('fav-only', true);
+        return;
+      }
       if (CLASS_TABS[name]) openClassView(name, CLASS_TABS[name]);
       else { activateTab('future'); setTabMeta('future'); }
     });
@@ -477,6 +492,9 @@
         else if (qAsset) follow({ dataset: { asset: qAsset } });
         if (qQuick && CLASS_TABS[qQuick]) openClassView(qQuick, CLASS_TABS[qQuick]);
         else if (qQuick === 'future') { activateTab('future'); setTabMeta('future'); }
+        else if (qQuick === 'favourites') {
+          activateTab('future'); openSubtab('screen'); setCheck('fav-only', true);
+        }
       } else if (tries < 100) {
         setTimeout(() => waitForApp(tries + 1), 100);
       }
