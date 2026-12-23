@@ -263,7 +263,7 @@ main { padding: 24px 32px 60px; max-width: 1600px; }
 .fav-card { margin-top: 12px; }
 .fav-list { display: grid; gap: 6px; }
 .fav-row {
-  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto 82px 58px;
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto 82px 58px auto;
   align-items: center; gap: 10px; padding: 8px 10px;
   border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer;
 }
@@ -272,11 +272,27 @@ main { padding: 24px 32px 60px; max-width: 1600px; }
 .fav-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
 .fav-who small { display: block; color: var(--muted); font: 10px var(--mono); }
 .fav-score { font: 600 11px var(--mono); color: var(--accent); white-space: nowrap; }
+.fav-delta { font-style: normal; margin-left: 6px; color: var(--muted); font-weight: 400; }
+.fav-delta.up { color: #16794a; }
+.fav-delta.down { color: #a33131; }
 .fav-cost input { width: 100%; padding: 4px 6px; font: 11px var(--mono); border: 1px solid var(--line); border-radius: 4px; }
 .fav-pl { font: 600 11px var(--mono); text-align: right; }
 .fav-pl.up { color: #16794a; }
 .fav-pl.down { color: #a33131; }
 .fav-pl.muted { color: var(--muted); font-weight: 400; }
+.fav-note-btn {
+  background: #fff; color: var(--muted); border: 1px solid var(--line);
+  padding: 4px 8px; font: 10px var(--mono); border-radius: 4px; cursor: pointer;
+}
+.fav-note-btn:hover { border-color: var(--accent); color: var(--accent); }
+.fav-note-btn.has-note { color: #8a5a00; border-color: #d9b984; background: #fdf7ec; }
+.fav-note-wrap { grid-column: 1 / -1; }
+.fav-note {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 52px;
+  padding: 8px 10px; font-family: inherit; font-size: 12px; line-height: 1.5;
+  color: var(--ink); background: #fdfcfa; border: 1px solid var(--line); border-radius: 6px;
+}
+.fav-note::placeholder { color: var(--muted); }
 .fav-empty { color: var(--muted); font-size: 12px; margin: 0; line-height: 1.6; }
 
 .decision-card { margin-top: 18px; }
@@ -401,6 +417,8 @@ footer { border-radius: 12px 12px 0 0; margin-top: 10px; }
   .fav-score { flex: 0 0 auto; }
   .fav-cost { flex: 0 0 80px; }
   .fav-pl { flex: 0 0 55px; }
+  .fav-note-btn { flex: 0 0 auto; }
+  .fav-note-wrap { flex: 1 1 100%; }
   .persistent { position: static; padding: 10px 16px; }
   .summary { padding: 14px 16px 0; }
   main { padding: 18px 16px 40px; }

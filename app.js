@@ -33,12 +33,14 @@
     manifest: null, stocks: [], crypto: [], funds: [], scores: [], shocks: null,
     previous: null, entities: [], reveal: false, scorePage: 0, expDim: 'cat',
     view: 'analyst', paletteIndex: 0, stockSort: { key: 's', dir: 1 },
+    openNote: null,
   };
 
   // Favourites are browser-local by design: no account, no backend, no sync.
   // Storage can throw in private mode — fail closed to an empty list.
   const FAV_KEY = 'zeron:favourites';
   const COST_KEY = 'zeron:costs';
+  const THESIS_KEY = 'zeron:theses';
   function loadFaves() {
     try {
       const v = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
@@ -56,6 +58,15 @@
   }
   function saveCosts(obj) {
     try { localStorage.setItem(COST_KEY, JSON.stringify(obj)); } catch { /* private mode */ }
+  }
+  function loadTheses() {
+    try {
+      const v = JSON.parse(localStorage.getItem(THESIS_KEY) || '{}');
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    } catch { return {}; }
+  }
+  function saveTheses(obj) {
+    try { localStorage.setItem(THESIS_KEY, JSON.stringify(obj)); } catch { /* private mode */ }
   }
   const isFave = (t) => loadFaves().includes(t);
   const isTokenized = (s) => /^TOKENIZED/.test(s.sc || '');
@@ -94,12 +105,14 @@
     if (!faves.length) {
       const empty = document.createElement('p');
       empty.className = 'fav-empty';
-      empty.textContent = 'Nothing saved yet — star any row in the Screener (or search a ticker there). Your list, cost basis and prices stay in this browser; nothing is uploaded.';
+      state.openNote = null;
+      empty.textContent = 'Nothing saved yet — star any row in the Screener (or search a ticker there). Your list, cost basis, thesis notes and prices stay in this browser; nothing is uploaded.';
       box.replaceChildren(empty);
       return;
     }
     const byTicker = new Map(state.scores.map((s) => [s.t, s]));
     const costs = loadCosts();
+    const theses = loadTheses();
     const frag = document.createDocumentFragment();
     for (const t of faves) {
       const rec = byTicker.get(t);
@@ -119,7 +132,16 @@
       row.appendChild(who);
       const score = document.createElement('span');
       score.className = 'fav-score';
-      score.textContent = rec && rec.ok ? `${fmt(rec.s, 1)} · pct ${fmt(rec.gp, 0)}` : '—';
+      if (rec && rec.ok) {
+        score.textContent = `${fmt(rec.s, 1)} · pct ${fmt(rec.gp, 0)}`;
+        const delta = document.createElement('i');
+        delta.className = `fav-delta ${rec.dv > 0 ? 'up' : rec.dv < 0 ? 'down' : ''}`;
+        delta.textContent = `Δ ${rec.dv > 0 ? '+' : ''}${fmt(rec.dv, 1)}`;
+        delta.title = 'Score change against the previous hash-bound snapshot';
+        score.appendChild(delta);
+      } else {
+        score.textContent = '—';
+      }
       row.appendChild(score);
       const costWrap = document.createElement('label');
       costWrap.className = 'fav-cost';
@@ -146,6 +168,29 @@
         pl.textContent = '—';
       }
       row.appendChild(pl);
+      const hasNote = typeof theses[t] === 'string' && theses[t].trim() !== '';
+      const open = state.openNote === t;
+      const noteBtn = document.createElement('button');
+      noteBtn.type = 'button';
+      noteBtn.className = `fav-note-btn${hasNote ? ' has-note' : ''}`;
+      noteBtn.textContent = 'note';
+      noteBtn.title = hasNote ? `Edit your thesis for ${t}` : `Add your own thesis for ${t}`;
+      noteBtn.setAttribute('aria-label', noteBtn.title);
+      noteBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      noteBtn.dataset.note = t;
+      row.appendChild(noteBtn);
+      const noteWrap = document.createElement('div');
+      noteWrap.className = 'fav-note-wrap';
+      noteWrap.hidden = !open;
+      const textarea = document.createElement('textarea');
+      textarea.className = 'fav-note';
+      textarea.rows = 2;
+      textarea.placeholder = 'Your reason for holding — your own words, stored in this browser only. Review against the real score Δ each snapshot.';
+      textarea.value = theses[t] || '';
+      textarea.dataset.thesis = t;
+      textarea.setAttribute('aria-label', `Thesis note for ${t}`);
+      noteWrap.appendChild(textarea);
+      row.appendChild(noteWrap);
       frag.appendChild(row);
     }
     box.replaceChildren(frag);
@@ -1320,8 +1365,8 @@
       cell.title = '';
       cell.tabIndex = -1;
     };
-    // Favourites: star toggles, cost inputs save locally. Both are delegated so
-    // they work on re-rendered screener rows and the Overview list alike.
+    // Favourites: star toggles, cost inputs and thesis notes save locally.
+    // Delegated so they keep working on re-rendered screener rows and Overview.
     document.addEventListener('click', (e) => {
       const star = e.target.closest('.fav-star');
       if (star) {
@@ -1330,8 +1375,37 @@
         toggleFave(star.dataset.fav);
         return;
       }
+      const noteBtn = e.target.closest('.fav-note-btn');
+      if (noteBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const t = noteBtn.dataset.note;
+        state.openNote = state.openNote === t ? null : t;
+        renderFavList();
+        if (state.openNote) {
+          const area = [...$('fav-list').querySelectorAll('textarea[data-thesis]')]
+            .find((a) => a.dataset.thesis === t);
+          area?.focus();
+        }
+        return;
+      }
       const masked = e.target.closest('td.masked');
       if (masked) revealCell(masked);
+    });
+    // Save note text without re-rendering so the caret never jumps.
+    document.addEventListener('input', (e) => {
+      const area = e.target.closest('textarea[data-thesis]');
+      if (!area) return;
+      e.stopPropagation();
+      const t = area.dataset.thesis;
+      const theses = loadTheses();
+      const text = area.value.trim();
+      if (text) theses[t] = area.value;
+      else delete theses[t];
+      saveTheses(theses);
+      const btn = [...document.querySelectorAll('.fav-note-btn')]
+        .find((b) => b.dataset.note === t);
+      btn?.classList.toggle('has-note', !!text);
     });
     document.addEventListener('change', (e) => {
       const input = e.target.closest('input[data-cost]');

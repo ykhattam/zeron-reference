@@ -394,13 +394,15 @@
     const ACTION = '[data-asset],[data-cat],[data-se],[data-kpi],[data-copy]';
     document.addEventListener('click', (e) => {
       if (e.target.closest('.mask-value')) return; // ID reveal owns this click
-      if (e.target.closest('.fav-star') || e.target.closest('.fav-cost')) return;
+      if (e.target.closest('.fav-star') || e.target.closest('.fav-cost')
+          || e.target.closest('.fav-note-btn') || e.target.closest('.fav-note')) return;
       const node = e.target.closest(ACTION);
       if (node) follow(node);
     });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
-      if (e.target.closest('.fav-star') || e.target.closest('.fav-cost')) return;
+      if (e.target.closest('.fav-star') || e.target.closest('.fav-cost')
+          || e.target.closest('.fav-note-btn') || e.target.closest('.fav-note')) return;
       const node = e.target.closest(ACTION);
       if (!node || node.tagName === 'BUTTON') return;
       e.preventDefault();
