@@ -8,16 +8,16 @@
   const API_KEY = '';
 
   const COLS = [
-    'rank', 'id', 'score', 'dv', 'gp', 'class', 'ccy', 'cat', 'sector', 'y',
+    'rank', 'id', 'score', 'dv', 'gp', 'up', 'class', 'ccy', 'cat', 'sector', 'y',
     'q', 'v', 'h', 'beta', 'var', 'cvar', 'dd', 'adv', 'flag', 'close', 'asof',
   ];
   const VIEWS = {
     analyst: COLS,
-    pm: ['rank', 'id', 'score', 'dv', 'gp', 'cat', 'y', 'h', 'dd', 'adv', 'flag'],
-    risk: ['rank', 'id', 'score', 'gp', 'v', 'h', 'beta', 'var', 'cvar', 'dd', 'flag'],
-    liquidity: ['rank', 'id', 'score', 'gp', 'adv', 'y', 'q', 'close', 'flag'],
+    pm: ['rank', 'id', 'score', 'dv', 'gp', 'up', 'cat', 'y', 'h', 'dd', 'adv', 'flag'],
+    risk: ['rank', 'id', 'score', 'gp', 'up', 'v', 'h', 'beta', 'var', 'cvar', 'dd', 'flag'],
+    liquidity: ['rank', 'id', 'score', 'gp', 'up', 'adv', 'y', 'q', 'close', 'flag'],
     // Capital-preservation lens: risk detail stays, momentum/context columns hide.
-    defense: ['rank', 'id', 'score', 'gp', 'dd', 'v', 'var', 'cvar', 'beta', 'h', 'flag', 'close'],
+    defense: ['rank', 'id', 'score', 'gp', 'up', 'dd', 'v', 'var', 'cvar', 'beta', 'h', 'flag', 'close'],
   };
   const $ = (id) => document.getElementById(id);
   const fmt = (n, digits = 2) => n == null || Number.isNaN(n)
@@ -70,6 +70,43 @@
   }
   const isFave = (t) => loadFaves().includes(t);
   const isTokenized = (s) => /^TOKENIZED/.test(s.sc || '');
+
+  // Broad universe for like-for-like percentiles. Unlike global_pct, this never
+  // pools EGP banking equities with 3x leveraged synthetic tokens.
+  function universeOf(s) {
+    if (s.k === 'EQUITY') return 'EGX';
+    const sc = s.sc || s.k;
+    if (sc === 'TOKENIZED_EQUITY' || sc === 'TOKENIZED_ETF') return 'TOKENIZED';
+    if (sc === 'WRAPPED_NATIVE') return 'WRAPPED';
+    if (sc === 'STABLECOIN') return 'STABLECOIN';
+    return 'NATIVE_CRYPTO';
+  }
+
+  // Percentage of peers at or below each score, matching pandas rank(pct=True)
+  // with average ties. Computed on the full eligible universe, not the filtered
+  // rows, so filtering never changes a name's percentile.
+  function computeUniversePct(rows) {
+    const groups = new Map();
+    for (const s of rows) {
+      if (!s.ok) continue;
+      const u = universeOf(s);
+      if (!groups.has(u)) groups.set(u, []);
+      groups.get(u).push(s);
+    }
+    for (const group of groups.values()) {
+      const sorted = group.map((s) => s.sr ?? s.s).sort((a, b) => a - b);
+      const n = sorted.length;
+      for (const s of group) {
+        const x = s.sr ?? s.s;
+        let less = 0, equal = 0;
+        for (const v of sorted) {
+          if (v < x) less += 1;
+          else if (v === x) equal += 1;
+        }
+        s.upct = Math.round(((less + equal / 2) / n) * 10000) / 100;
+      }
+    }
+  }
 
   function starButton(ticker, extraClass = '') {
     const on = isFave(ticker);
@@ -133,7 +170,7 @@
       const score = document.createElement('span');
       score.className = 'fav-score';
       if (rec && rec.ok) {
-        score.textContent = `${fmt(rec.s, 1)} · pct ${fmt(rec.gp, 0)}`;
+        score.textContent = `${fmt(rec.s, 1)} · U ${fmt(rec.upct, 0)} · G ${fmt(rec.gp, 0)}`;
         const delta = document.createElement('i');
         delta.className = `fav-delta ${rec.dv > 0 ? 'up' : rec.dv < 0 ? 'down' : ''}`;
         delta.textContent = `Δ ${rec.dv > 0 ? '+' : ''}${fmt(rec.dv, 1)}`;
@@ -233,7 +270,7 @@
     for (let i = 0; i < 8; i += 1) {
       const tr = document.createElement('tr');
       tr.className = 'skeleton-row';
-      for (let j = 0; j < 20; j += 1) {
+      for (let j = 0; j < COLS.length; j += 1) {
         const td = document.createElement('td');
         td.innerHTML = '<span class="skeleton-bar"></span>';
         tr.appendChild(td);
@@ -703,6 +740,7 @@
   }
 
   function scoreRows() {
+    computeUniversePct(state.scores);
     const weights = liveWeights();
     const query = $('score-search').value.trim().toLowerCase();
     const cls = $('score-class').value;
@@ -742,6 +780,7 @@
       if (sort === 'h') return b.h - a.h;
       if (sort === 'score') return b.liveScore - a.liveScore;
       if (sort === 'gp') return (b.gp == null ? -1 : b.gp) - (a.gp == null ? -1 : a.gp);
+      if (sort === 'up') return (b.upct == null ? -1 : b.upct) - (a.upct == null ? -1 : a.upct);
       if (sort === 'cat') return a.cat.localeCompare(b.cat) || a.liveRank - b.liveRank;
       if (sort === 'se') return (a.se || '').localeCompare(b.se || '') || a.liveRank - b.liveRank;
       return a.liveRank - b.liveRank || (a.sc || a.k).localeCompare(b.sc || b.k);
@@ -821,7 +860,7 @@
         const groupRow = document.createElement('tr');
         groupRow.className = 'group-row';
         const label = document.createElement('td');
-        label.colSpan = 20;
+        label.colSpan = COLS.length;
         const count = rows.filter((r) => (r[groupField] || 'Other') === groupKey).length;
         label.textContent = `${groupField === 'se' ? 'SECTOR' : 'CATEGORY'} · ${groupKey} · ${count} instruments`;
         groupRow.appendChild(label);
@@ -840,6 +879,7 @@
         s.dv > 0 ? 'delta-up' : s.dv < 0 ? 'delta-down' : 'delta-flat'
       );
       cell(tr, s.ok && s.gp != null ? fmt(s.gp, 1) : '—', 'num').classList.add('gp-cell');
+      cell(tr, s.ok && s.upct != null ? fmt(s.upct, 1) : '—', 'num').classList.add('gp-cell');
       cell(tr, s.sc || s.k);
       cell(tr, s.cu);
       cell(tr, s.cat);
@@ -997,6 +1037,7 @@
         else if (col === 'adv') value = row.adv;
         else if (col === 'close') value = row.p;
         else if (col === 'dv') value = row.ok ? row.dv : null;
+        else if (col === 'up') value = row.ok ? row.upct : null;
         else value = row[col === 'rank' ? 'r' : col === 'sector' ? 'se' : col];
         return `"${String(value == null ? '' : value).replace(/"/g, '""')}"`;
       });
@@ -1097,7 +1138,7 @@
         $('score-category').value = cat; renderScores(); writeHash();
       } });
     }
-    for (const [key, label] of [['score', 'score'], ['rank', 'rank'], ['y', '1y return'], ['v', 'volatility'], ['h', 'sharpe'], ['cat', 'category']]) {
+    for (const [key, label] of [['score', 'score'], ['rank', 'rank'], ['gp', 'global percentile'], ['up', 'universe percentile'], ['y', '1y return'], ['dd', 'drawdown'], ['v', 'volatility'], ['h', 'sharpe'], ['cat', 'category']]) {
       list.push({ label: `Sort by ${label}`, keys: `sort ${label}`, run: () => {
         $('score-sort').value = key; renderScores();
       } });
@@ -1211,7 +1252,7 @@
       const sources = [
         ['ID / Ccy / Category / Sector / Close', 'EGX · IPF · CC0'],
         ['Score / Δ / Flags', 'Computed'],
-        ['1y / 3m / Vol / Sharpe / Beta / VaR / CVaR / DD / ADV', 'yfinance · auto-adjusted'],
+        ['1y / 3m / Vol / Sharpe / Beta / VaR / CVaR / DD / ADV', 'EGX yfinance · crypto Binance spot'],
       ];
       legend.replaceChildren(...sources.map(([cols, src]) => {
         const span = document.createElement('span');

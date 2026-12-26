@@ -186,6 +186,7 @@
       ['Data age', days == null ? '—' : `${days} day${days === 1 ? '' : 's'}`],
       ['Refresh', 'weekly · Mon 06:00 UTC'],
       ['Scope', 'screen only · no advice'],
+      ...(entry.price_feed ? [['Feed', 'EGX yfinance · crypto Binance spot']] : []),
     ];
     const frag = document.createDocumentFragment();
     items.forEach(([label, value]) => {
@@ -483,7 +484,7 @@
       if ($('score-select') && $('score-select').options.length > 0) {
         const legend = $('source-legend');
         if (legend && !legend.querySelector('.scroll-hint')) {
-          legend.appendChild(el('span', 'scroll-hint', '21 columns → scroll for more'));
+          legend.appendChild(el('span', 'scroll-hint', '22 columns → scroll for more'));
         }
         if (classTarget) openClassView(asked, classTarget);
         else if (requested && LABELS[requested]) activateTab(requested);
@@ -516,7 +517,7 @@
       setTimeout(renderBrief, 0);
     });
 
-    const sortable = { 1: 'rank', 3: 'score', 5: 'gp', 8: 'cat', 9: 'se', 10: 'y', 11: 'q', 12: 'v', 13: 'h' };
+    const sortable = { 1: 'rank', 3: 'score', 5: 'gp', 6: 'up', 9: 'cat', 10: 'se', 11: 'y', 12: 'q', 13: 'v', 14: 'h' };
     document.querySelectorAll('#score-table thead th').forEach((th, i) => {
       const key = sortable[i + 1];
       if (!key) return;

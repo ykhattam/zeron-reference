@@ -2,8 +2,288 @@
   "version": 1,
   "source": "scores.json (real snapshot; no modelled days)",
   "cadence": "One entry per data refresh. Same snapshot re-run replaces its entry; history is never fabricated.",
-  "generated_at": "2026-12-14T21:58:36+00:00",
+  "generated_at": "2026-12-26T09:44:23+00:00",
   "entries": [
+    {
+      "date": "2026-12-26",
+      "generated_at": "2026-12-26T09:33:04.712535+00:00",
+      "digest": "e71f2155ade29f00eec70b85d6f8b0d79caad27fa05e82461bc745a2a0775ffe",
+      "hash_bound": true,
+      "price_feed": "EGX: yfinance auto-adjusted · Crypto/tokenized: Binance canonical spot USDT klines (no bridged/Osmosis -USD collisions)",
+      "counts": {
+        "universe": 720,
+        "ranked": 678,
+        "excluded": 42,
+        "by_class": {
+          "EQUITY": 196,
+          "CRYPTO": 524
+        },
+        "by_category": {
+          "DOMESTIC_EQUITY": 157,
+          "BANKING": 29,
+          "EXPORT_DUAL": 10,
+          "CRYPTO": 524
+        },
+        "exclusion_reasons": {
+          "ILLIQUID": 27,
+          "STALE": 1,
+          "OUTLIER": 4,
+          "LOW_VOL": 10
+        }
+      },
+      "breadth": {
+        "up": 419,
+        "down": 238,
+        "flat": 21,
+        "notable": 283,
+        "basis": "score change vs previous hash-bound snapshot"
+      },
+      "category_scores": {
+        "shown": [
+          {
+            "name": "EXPORT_DUAL",
+            "count": 9,
+            "median_gp": 68.3,
+            "top_gp": 93.5,
+            "top_ticker": "ICFC.CA",
+            "top_name": "International Company For Fertilizers & Chemicals",
+            "top_id": "EQ-122"
+          },
+          {
+            "name": "DOMESTIC_EQUITY",
+            "count": 141,
+            "median_gp": 51.0,
+            "top_gp": 99.4,
+            "top_ticker": "SDTI.CA",
+            "top_name": "Sharm Dreams Co. for Tourism Investment",
+            "top_id": "EQ-205"
+          },
+          {
+            "name": "BANKING",
+            "count": 25,
+            "median_gp": 50.6,
+            "top_gp": 96.0,
+            "top_ticker": "AMIA.CA",
+            "top_name": "Arab Moltaka Investments Co",
+            "top_id": "EQ-021"
+          },
+          {
+            "name": "CRYPTO",
+            "count": 503,
+            "median_gp": 49.7,
+            "top_gp": 100.0,
+            "top_ticker": "JST-USD",
+            "top_name": "JUST",
+            "top_id": "CR-248"
+          }
+        ],
+        "total": 4,
+        "basis": "median global percentile, sorted high to low; cohorts under 3 ranked instruments hidden"
+      },
+      "sector_scores": {
+        "shown": [
+          {
+            "name": "Travel & Leisure",
+            "count": 6,
+            "median_gp": 80.2,
+            "top_gp": 99.4,
+            "top_ticker": "SDTI.CA",
+            "top_name": "Sharm Dreams Co. for Tourism Investment",
+            "top_id": "EQ-205"
+          },
+          {
+            "name": "Education Services",
+            "count": 5,
+            "median_gp": 76.4,
+            "top_gp": 98.2,
+            "top_ticker": "CIRA.CA",
+            "top_name": "Cairo For Investment And Real Estate Developments-CIRA Edu",
+            "top_id": "EQ-049"
+          },
+          {
+            "name": "Banks",
+            "count": 8,
+            "median_gp": 74.0,
+            "top_gp": 93.2,
+            "top_ticker": "FAIT.CA",
+            "top_name": "Faisal Islamic Bank of Egypt - In EGP",
+            "top_id": "EQ-096"
+          },
+          {
+            "name": "IT, Media & Communication Services",
+            "count": 5,
+            "median_gp": 69.3,
+            "top_gp": 95.3,
+            "top_ticker": "ETEL.CA",
+            "top_name": "Telecom Egypt",
+            "top_id": "EQ-093"
+          },
+          {
+            "name": "Building Materials",
+            "count": 8,
+            "median_gp": 58.1,
+            "top_gp": 74.6,
+            "top_ticker": "ARCC.CA",
+            "top_name": "Arabian Cement Company",
+            "top_id": "EQ-027"
+          },
+          {
+            "name": "Real Estate",
+            "count": 22,
+            "median_gp": 51.5,
+            "top_gp": 97.0,
+            "top_ticker": "ICID.CA",
+            "top_name": "International Co For Investment & Development",
+            "top_id": "EQ-123"
+          }
+        ],
+        "total": 13,
+        "basis": "median global percentile, sorted high to low; cohorts under 3 ranked instruments hidden"
+      },
+      "subclass_scores": {
+        "shown": [
+          {
+            "name": "WRAPPED_NATIVE",
+            "count": 3,
+            "median_gp": 60.0,
+            "top_gp": 61.4,
+            "top_ticker": "WBTC-USD",
+            "top_name": "WBTC",
+            "top_id": "CR-493"
+          },
+          {
+            "name": "EQUITY",
+            "count": 175,
+            "median_gp": 51.0,
+            "top_gp": 99.4,
+            "top_ticker": "SDTI.CA",
+            "top_name": "Sharm Dreams Co. for Tourism Investment",
+            "top_id": "EQ-205"
+          },
+          {
+            "name": "NATIVE_CRYPTO",
+            "count": 391,
+            "median_gp": 50.9,
+            "top_gp": 100.0,
+            "top_ticker": "JST-USD",
+            "top_name": "JUST",
+            "top_id": "CR-248"
+          },
+          {
+            "name": "TOKENIZED_EQUITY",
+            "count": 85,
+            "median_gp": 49.4,
+            "top_gp": 99.6,
+            "top_ticker": "WENB-USD",
+            "top_name": "Wendy’s (bStocks Tokenized Stock)",
+            "top_id": "CR-496"
+          },
+          {
+            "name": "STABLECOIN",
+            "count": 3,
+            "median_gp": 47.0,
+            "top_gp": 49.7,
+            "top_ticker": "EURI-USD",
+            "top_name": "Eurite",
+            "top_id": "CR-170"
+          },
+          {
+            "name": "TOKENIZED_ETF",
+            "count": 21,
+            "median_gp": 44.7,
+            "top_gp": 96.6,
+            "top_ticker": "SOXXB-USD",
+            "top_name": "iShares Semiconductor ETF (bStocks Tokenized ETF)",
+            "top_id": "CR-427"
+          }
+        ],
+        "total": 6,
+        "basis": "median global percentile, sorted high to low; cohorts under 3 ranked instruments hidden"
+      },
+      "movers": [
+        {
+          "id": "CR-338",
+          "ticker": "ORCLB-USD",
+          "name": "Oracle (bStocks Tokenized Stock)",
+          "category": "CRYPTO",
+          "score": 63.12,
+          "global_pct": 74.04,
+          "delta": -20.13,
+          "rank": 26
+        },
+        {
+          "id": "CR-141",
+          "ticker": "DELLB-USD",
+          "name": "Dell (bStocks Tokenized Stock)",
+          "category": "CRYPTO",
+          "score": 63.8,
+          "global_pct": 75.52,
+          "delta": -20.02,
+          "rank": 25
+        },
+        {
+          "id": "CR-417",
+          "ticker": "SMHB-USD",
+          "name": "VanEck Semiconductor ETF (bStocks Tokenized ETF)",
+          "category": "CRYPTO",
+          "score": 57.78,
+          "global_pct": 63.13,
+          "delta": -20.02,
+          "rank": 7
+        },
+        {
+          "id": "CR-416",
+          "ticker": "SMCIB-USD",
+          "name": "Super Micro Computer (bStocks Tokenized Stock)",
+          "category": "CRYPTO",
+          "score": 57.98,
+          "global_pct": 63.72,
+          "delta": -19.74,
+          "rank": 32
+        },
+        {
+          "id": "CR-034",
+          "ticker": "AMDB-USD",
+          "name": "Advanced Micro Devices (bStocks Tokenized Stock)",
+          "category": "CRYPTO",
+          "score": 62.8,
+          "global_pct": 72.86,
+          "delta": -19.4,
+          "rank": 27
+        },
+        {
+          "id": "CR-063",
+          "ticker": "AVGOB-USD",
+          "name": "Broadcom (bStocks Tokenized Stock)",
+          "category": "CRYPTO",
+          "score": 69.95,
+          "global_pct": 84.22,
+          "delta": -19.04,
+          "rank": 17
+        },
+        {
+          "id": "CR-432",
+          "ticker": "SQQQB-USD",
+          "name": "ProShares UltraPro Short QQQ (bStocks Tokenized Stock)",
+          "category": "CRYPTO",
+          "score": 66.01,
+          "global_pct": 78.32,
+          "delta": -18.38,
+          "rank": 5
+        },
+        {
+          "id": "CR-487",
+          "ticker": "VSTB-USD",
+          "name": "Vistra Corp (bStocks Tokenized Stock)",
+          "category": "CRYPTO",
+          "score": 63.83,
+          "global_pct": 75.66,
+          "delta": -18.23,
+          "rank": 24
+        }
+      ],
+      "headline": "678 of 720 instruments ranked; 42 screened out. 419 scores rose and 238 fell against the previous hash-bound snapshot."
+    },
     {
       "date": "2026-12-08",
       "generated_at": "2026-12-08T20:24:43.150486+00:00",

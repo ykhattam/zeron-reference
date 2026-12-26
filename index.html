@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=e4762a193c">
+  <link rel="stylesheet" href="styles.css?v=83f3910d64">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -191,7 +191,7 @@
     <section id="view-future" class="view">
       <div class="onboarding">1 · Pick a preset or adjust weights &nbsp;→&nbsp; 2 · Filter by category / sector &nbsp;→&nbsp; 3 · Export CSV or copy the deep link</div>
       <details class="scope-note"><summary>How to read this screen — method, scope and caveats</summary>
-        <p class="note warn">Real trailing prices, auto-adjusted where the source provides adjustments (synthetic tokenized assets may not reflect native corporate actions) + a transparent heuristic score. Screen only — not a forecast, valuation or advice. Weights: 1y return 40%, Sharpe 30%, drawdown 20%, volatility 10%; currency-aware risk-free (EGP 22% / USD 5%). Near-zero-vol assets are score-neutral and not ranked. Scores/ranks are within subclass; global percentile is the cross-class comparator. The <b>Defense</b> view/preset drops the 1y-momentum term and re-weights toward Sharpe, shallow drawdown and low volatility — a capital-preservation lens, still not a prediction. Tokenized equity/ETF rows are exchange IOUs, not direct ownership: issuer, custody and segregation are unverified here. "My list", cost basis and thesis notes are stored in this browser only. <span id="future-provenance" class="muted"></span></p>
+        <p class="note warn">Real trailing prices + a transparent heuristic score. Screen only — not a forecast, valuation or advice. EGX equities use yfinance auto-adjusted closes; crypto and tokenized assets use <b>canonical Binance spot USDT klines</b> (no bridged/Osmosis "-USD" collisions). Weights: 1y return 40%, Sharpe 30%, drawdown 20%, volatility 10%; currency-aware risk-free (EGP 22% / USD 5%). Near-zero-vol assets are score-neutral and not ranked. Scores/ranks are within subclass; <b>Global %</b> is the cross-class percentile and still mixes EGX, native crypto, leveraged tokenized ETFs and stablecoins — prefer <b>Universe %</b> for like-for-like comparisons (EGX vs EGX, native crypto vs native crypto, tokenized vs tokenized). EGX returns are <b>nominal EGP</b> and include local devaluation; no historical FX series is carried, so EGP and USD returns are not FX-adjusted against each other. Crypto trades 365 days but is annualised with 252 trading days — a stated approximation. The <b>Defense</b> view/preset drops the 1y-momentum term and re-weights toward Sharpe, shallow drawdown and low volatility — a capital-preservation lens, still not a prediction. Tokenized equity/ETF rows are exchange IOUs, not direct ownership: issuer, custody and segregation are unverified here. "My list", cost basis and thesis notes are stored in this browser only. <span id="future-provenance" class="muted"></span></p>
       <div id="reading-guide" class="guide"></div>
       </details>
       <div id="subtabs" class="subtabs">
@@ -314,7 +314,7 @@
         <label>Class <select id="score-class"><option value="">all</option><option>EQUITY</option><option>CRYPTO</option></select></label>
         <label>Category <select id="score-category"><option value="">all</option></select></label>
         <label>Sector <select id="score-sector"><option value="">all</option></select></label>
-        <label>Sort <select id="score-sort"><option value="cat">category</option><option value="se">sector</option><option value="rank">rank (within subclass)</option><option value="gp">global percentile</option><option value="score">score (within subclass)</option><option value="y">1y return</option><option value="dd">drawdown (deepest first)</option><option value="v">volatility (lowest first)</option><option value="h">Sharpe</option></select></label>
+        <label>Sort <select id="score-sort"><option value="cat">category</option><option value="se">sector</option><option value="rank">rank (within subclass)</option><option value="gp">global percentile</option><option value="up">universe percentile</option><option value="score">score (within subclass)</option><option value="y">1y return</option><option value="dd">drawdown (deepest first)</option><option value="v">volatility (lowest first)</option><option value="h">Sharpe</option></select></label>
         <label>View <select id="score-view"><option value="analyst">Analyst</option><option value="pm">PM</option><option value="risk">Risk</option><option value="liquidity">Liquidity</option><option value="defense">Defense</option></select></label>
         <label class="check"><input id="show-excluded" type="checkbox" checked> show excluded</label>
         <label class="check"><input id="fav-only" type="checkbox"> my list</label>
@@ -328,7 +328,8 @@
         <th title="Click a masked cell to reveal the real ticker and name">ID (click to reveal)</th>
         <th title="0-100 heuristic screen from four components normalised within subclass">Score</th>
         <th title="Score change against the previous hash-bound snapshot">Δ</th>
-        <th title="Cross-class percentile — the only comparator across subclasses">Global %</th>
+        <th title="Cross-class percentile across all eligible instruments — mixes EGX, crypto, leveraged tokenized ETFs and stablecoins">Global %</th>
+        <th title="Percentile within the broad universe (EGX, native crypto, tokenized, wrapped, stablecoin) — like-for-like comparator">Universe %</th>
         <th title="Normalization subclass: equity, stablecoin, tokenized equity/ETF, wrapped or native crypto">Subclass</th>
         <th title="Reporting currency of the quote">Ccy</th>
         <th title="Zeron shock category">Category</th>
@@ -390,8 +391,8 @@
     </div>
   </div>
   <div id="toast" class="toast" hidden></div>
-  <script src="app.js?v=e4762a193c"></script>
-  <script src="preview.js?v=e4762a193c"></script>
+  <script src="app.js?v=83f3910d64"></script>
+  <script src="preview.js?v=83f3910d64"></script>
 
 </body>
 </html>
